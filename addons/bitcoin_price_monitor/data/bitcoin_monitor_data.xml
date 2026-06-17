@@ -1,0 +1,5 @@
+<odoo>
+    <record id="bitcoin_monitor_default" model="bitcoin.monitor">
+        <field name="name">Bitcoin Monitor</field>
+    </record>
+</odoo>

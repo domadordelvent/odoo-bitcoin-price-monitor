@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bitcoin_price_monitor.BitcoinDashboard">
+        <div class="p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="mb-0">Bitcoin Dashboard</h1>
+                    <span class="text-muted">Real-time Bitcoin price monitoring</span>
+                </div>
+
+                <div>
+                    <button class="btn btn-primary"
+                            t-on-click="loadMonitor"
+                            t-att-disabled="state.isRefreshing">
+                        <t t-if="state.isRefreshing">Refreshing...</t>
+                        <t t-else="">Refresh</t>
+                    </button>
+
+                    <button class="btn btn-secondary ms-2"
+                            t-on-click="updatePrice"
+                            t-att-disabled="state.isUpdating">
+                        <t t-if="state.isUpdating">Updating...</t>
+                        <t t-else="">Update Price</t>
+                    </button>
+                </div>
+            </div>
+
+            <t t-if="state.monitor">
+                <div class="row g-3 mt-2">
+
+                    <div class="col-lg-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body">
+                                <div class="text-muted">💰 Current Price</div>
+                                <h3 class="mt-2 mb-0">
+                                    <t t-esc="state.monitor.formatted_price"/> €
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body">
+                                <div class="text-muted">📈 24h Change</div>
+                                <h3 class="mt-2 mb-0">
+                                    <t t-if="state.monitor.last_change_24h >= 0">
+                                        <span class="text-success">
+                                            +<t t-esc="state.monitor.last_change_24h"/> %
+                                        </span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="text-danger">
+                                            <t t-esc="state.monitor.last_change_24h"/> %
+                                        </span>
+                                    </t>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body">
+                                <div class="text-muted">🟢 Status</div>
+                                <div class="mt-2">
+                                    <t t-if="state.monitor.status === 'ok'">
+                                        <span class="badge bg-success fs-6">OK</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge bg-danger fs-6">API Error</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body">
+                                <div class="text-muted">📊 Samples</div>
+                                <h3 class="mt-2 mb-0">
+                                    <t t-esc="state.monitor.sample_count"/>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                    <t t-if="state.monitor.last_alert">
+                        <div class="alert alert-warning mt-4 shadow-sm">
+                           <strong>⚠️ Alert:</strong>
+                                <span class="ms-1">
+                                    <t t-esc="state.monitor.last_alert"/>
+                                </span>
+                        </div>
+                    </t>
+
+
+
+                    <div class="card shadow-sm border-0 mt-4">
+                        <div class="card-body">
+                            <h3 class="mb-3">Bitcoin Price History</h3>
+                            <canvas t-ref="priceChart" height="100"></canvas>
+                        </div>
+                    </div>
+
+
+               <div class="mt-4">
+                    <strong>Last Update:</strong>
+                    <span class="ms-2">
+                        <t t-esc="state.monitor.last_update"/>
+                    </span>
+                </div>
+
+
+                <div class="mt-4">
+                    <h3>Latest Prices</h3>
+
+                    <table class="table table-sm table-striped mt-2">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Price (€)</th>
+                                <th>24h Change (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.history" t-as="item" t-key="item.id">
+                                <td><t t-esc="item.timestamp"/></td>
+                                <td><t t-esc="item.price"/></td>
+                                <td><t t-esc="item.change_24h"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+
+            <t t-else="">
+                <p>No monitor found.</p>
+            </t>
+
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:15
+    container_name: bitcoin_monitor_db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - bitcoin_monitor_db_data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:18
+    container_name: bitcoin_monitor_odoo
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    volumes:
+      - ./addons:/mnt/extra-addons
+    command: >
+      odoo
+      -d bitcoin_monitor
+      -i base
+      --db_host=db
+      --db_user=odoo
+      --db_password=odoo
+      --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+
+  fastapi:
+    image: python:3.11-slim
+    container_name: bitcoin_monitor_fastapi
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./fastapi-bitcoin:/app
+    working_dir: /app
+    command: sh -c "pip install -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+
+volumes:
+  bitcoin_monitor_db_data:
